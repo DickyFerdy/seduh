@@ -29,9 +29,25 @@ class AuthenticationTest extends TestCase
 
         $response
             ->assertHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_admin_is_redirected_to_admin_dashboard_after_login(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = LivewireVolt::test('auth.login')
+            ->set('email', $admin->email)
+            ->set('password', 'password')
+            ->call('login');
+
+        $response
+            ->assertHasNoErrors()
+            ->assertRedirect(route('admin.dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

@@ -16,6 +16,7 @@ class ProfileUpdateTest extends TestCase
         $this->actingAs($user = User::factory()->create());
 
         $this->get('/settings/profile')->assertOk();
+        $this->get('/profile')->assertRedirect('/settings/profile');
     }
 
     public function test_profile_information_can_be_updated(): void
@@ -27,6 +28,7 @@ class ProfileUpdateTest extends TestCase
         $response = Volt::test('settings.profile')
             ->set('name', 'Test User')
             ->set('email', 'test@example.com')
+            ->set('phone', '081234567899')
             ->call('updateProfileInformation');
 
         $response->assertHasNoErrors();
@@ -35,7 +37,31 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertEquals('Test User', $user->name);
         $this->assertEquals('test@example.com', $user->email);
+        $this->assertEquals('081234567899', $user->phone);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_profile_phone_can_be_cleared_and_invalid_phone_is_rejected(): void
+    {
+        $user = User::factory()->create(['phone' => '081234567890']);
+
+        $this->actingAs($user);
+
+        Volt::test('settings.profile')
+            ->set('name', $user->name)
+            ->set('email', $user->email)
+            ->set('phone', '')
+            ->call('updateProfileInformation')
+            ->assertHasNoErrors();
+
+        $this->assertNull($user->fresh()->phone);
+
+        Volt::test('settings.profile')
+            ->set('name', $user->name)
+            ->set('email', $user->email)
+            ->set('phone', 'abc-not-a-phone')
+            ->call('updateProfileInformation')
+            ->assertHasErrors(['phone']);
     }
 
     public function test_email_verification_status_is_unchanged_when_email_address_is_unchanged(): void

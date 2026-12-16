@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,11 +13,36 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $accounts = [
+            [
+                'name' => 'Admin Seduh',
+                'email' => 'admin@example.com',
+                'phone' => '081200000001',
+                'role' => UserRole::Admin,
+            ],
+            [
+                'name' => 'Budi Santoso',
+                'email' => 'budi@example.com',
+                'phone' => '081234567890',
+                'role' => UserRole::Customer,
+            ],
+            [
+                'name' => 'Siti Rahmawati',
+                'email' => 'siti@example.com',
+                'phone' => '081298765432',
+                'role' => UserRole::Customer,
+            ],
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($accounts as $account) {
+            $user = User::firstOrNew(['email' => $account['email']]);
+            $user->forceFill([
+                'name' => $account['name'],
+                'phone' => $account['phone'],
+                'role' => $account['role'],
+                'password' => 'password',
+                'email_verified_at' => now(),
+            ])->save();
+        }
     }
 }
